@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>아스파라거스 색소 흡수 실험실 (1단계~4단계 진행)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<style>
+  :root{
+    --bg:#E9EFE2; --bg2:#DEE7D2; --panel:#FBFCF8; --panel-2:#F2F6EC;
+    --ink:#1E2D24; --ink-soft:#5C6C60; --ink-faint:#8A998C;
+    --line:#D6DECB; --line-strong:#C2CDB2;
+    --accent:#3B6B43; --accent-d:#2C5333; --accent-soft:#E4EEDB;
+    --asp-1:#9DBB55; --asp-2:#6E9036; --asp-3:#4C6B28; --asp-tip:#3C5722;
+    --flesh:#EDF2DF; --flesh-edge:#CBD9B0; --skin:#6E9038;
+    --glass:#D6EEF0; --glass-line:#B7D9DC;
+    --wood-1:#E7C58C; --wood-2:#D7AF6E; --wood-edge:#B98E4D;
+    --dye:#D6394F; --dye-d:#A82239;
+    --shadow:0 10px 30px -12px rgba(30,45,36,.35); --r:18px;
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(120% 80% at 50% -10%, #F2F7EC 0%, var(--bg) 46%, var(--bg2) 100%) fixed;
+    -webkit-font-smoothing:antialiased;line-height:1.5;padding:22px 16px 48px}
+  .wrap{max-width:1120px;margin:0 auto}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:4px 4px 20px}
+  .title-block .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.16em;color:var(--accent);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--accent);border-radius:2px;display:inline-block}
+  h1{font-size:clamp(26px,4.6vw,40px);line-height:1.08;margin:0;font-weight:800;letter-spacing:-.02em}
+  h1 .leaf{color:var(--asp-2)}
+  .subtitle{margin:10px 2px 0;color:var(--ink-soft);font-size:15px;max-width:48ch}
+  .badge{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink-soft);font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow)}
+  .badge b{color:var(--accent-d)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:stretch}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .stage{position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .scene-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .scene-head h2{margin:0;font-size:15px;font-weight:700}
+  .clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:13.5px;color:var(--accent-d);background:var(--accent-soft);border:1px solid var(--line-strong);border-radius:999px;padding:5px 12px;white-space:nowrap}
+  .scene{position:relative;flex:1;min-height:470px}
+  svg.scene-svg{display:block;width:100%;height:auto;touch-action:none}
+  #aspGroup{cursor:grab} #aspGroup.grabbing{cursor:grabbing}
+  .panel{display:flex;flex-direction:column;padding:18px;gap:16px}
+  .steps{display:flex;gap:7px}
+  .step{flex:1;text-align:center;font-size:11px;font-weight:700;color:var(--ink-faint);padding:8px 3px 9px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line);transition:.25s}
+  .step .n{display:block;font-size:14px;margin-bottom:2px}
+  .step.active{color:#fff;background:var(--accent);border-color:var(--accent-d);box-shadow:0 6px 14px -8px var(--accent)}
+  .step.done{color:var(--accent-d);background:var(--accent-soft);border-color:var(--line-strong)}
+  .block{border-top:1px dashed var(--line);padding-top:15px}
+  .block:first-of-type{border-top:0;padding-top:0}
+  .block h3{margin:0 0 11px;font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px}
+  .block h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .row{display:flex;gap:9px;flex-wrap:wrap}
+  .swatches{display:flex;gap:10px}
+  .sw{width:42px;height:42px;border-radius:12px;border:2px solid #0000;cursor:pointer;box-shadow:inset 0 0 0 2px #fff;transition:.18s}
+  .sw[aria-pressed="true"]{border-color:var(--ink);transform:translateY(-2px)}
+  .sw:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  button.btn{font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border-radius:12px;padding:11px 14px;border:1px solid var(--line-strong);background:var(--panel-2);color:var(--ink);transition:.16s;flex:1 1 auto}
+  button.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent-d)}
+  button.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  button.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent-d)}
+  button.btn.primary:hover:not(:disabled){filter:brightness(1.06);color:#fff}
+  button.btn.cut{background:#fff} button.btn.cut.on{background:var(--accent);color:#fff;border-color:var(--accent-d)}
+  button.btn:disabled{opacity:.42;cursor:not-allowed}
+  button.btn.ghost{background:#0000;border-style:dashed}
+  .time-row{display:flex;align-items:center;gap:12px}
+  .time-row .play{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;border:0;cursor:pointer;box-shadow:0 8px 16px -8px var(--accent)}
+  .time-row .play:disabled{opacity:.4;cursor:not-allowed}
+  .time-row .play:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  input[type=range]{flex:1;accent-color:var(--accent);height:6px} input[type=range]:disabled{opacity:.4}
+  .toggle{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer}
+  .toggle input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+  .note{background:var(--panel-2);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:11px 13px;font-size:13px;color:var(--ink-soft);line-height:1.55}
+  .note b{color:var(--ink)} .note.live{border-left-color:var(--dye)}
+
+  /* cutting board card */
+  .boardcard{margin-top:18px;overflow:hidden;display:none}
+  .boardcard.show{display:block}
+  .board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .board-head h2{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px}
+  .board-tag{font-size:12px;font-weight:700;color:#9a5a16;background:#f6e6cd;border:1px solid #e2c79b;border-radius:999px;padding:5px 11px}
+  .board-wrap{padding:8px 12px 16px}
+  svg#boardSvg{display:block;width:100%;height:auto;touch-action:none}
+  #knife{cursor:grab} #knife.grabbing{cursor:grabbing}
+
+  .obs{margin-top:18px;overflow:hidden}
+  .obs-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .obs-head h2{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px}
+  .lens-tag{font-size:12px;font-weight:700;color:var(--accent-d);background:var(--accent-soft);border:1px solid var(--line-strong);border-radius:999px;padding:5px 11px}
+  .obs-body{display:grid;grid-template-columns:auto 1fr;gap:22px;padding:20px 18px;align-items:center}
+  @media(max-width:560px){.obs-body{grid-template-columns:1fr;text-align:center}}
+  .lens{width:230px;max-width:60vw;margin:0 auto;filter:drop-shadow(0 14px 22px rgba(30,45,36,.22))}
+  .obs-text h4{margin:0 0 8px;font-size:16px;font-weight:800}
+  .obs-text p{margin:0 0 10px;font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+  .obs-text .empty{color:var(--ink-faint)}
+  .foot{margin:32px 6px 0;font-size:13px;color:var(--ink-soft);text-align:center;line-height:1.6}
+  .foot a{color:var(--accent);text-decoration:none;font-weight:700;transition:.2s}
+  .foot a:hover{text-decoration:underline;color:var(--accent-d)}
+  @keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:.6}100%{transform:translateY(-120px);opacity:0}}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+  .hint-pulse{animation:pulse 1.6s ease-in-out infinite}
+  
+  /* 버튼 깜빡임(시선 집중) 애니메이션 추가 */
+  @keyframes flash-red {
+    0%, 100% { outline: 3px solid var(--dye); outline-offset: 1px; box-shadow: 0 0 12px rgba(214,57,79,0.6); transform: scale(1.02); }
+    50% { outline: 3px solid transparent; outline-offset: 4px; box-shadow: 0 0 0 rgba(214,57,79,0); transform: scale(1); }
+  }
+  .btn-flash-red { animation: flash-red 1.2s ease-in-out infinite; color: var(--dye-d) !important; position: relative; z-index: 10; }
+  
+  @media (prefers-reduced-motion: reduce){*{transition-duration:.001ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <div class="eyebrow">초등 과학 · 식물의 구조와 기능</div>
+      <h1><span class="leaf">아스파라거스</span> 색소 흡수 실험실 (1단계~4단계 진행)</h1>
+      <p class="subtitle">직접 끌어서 담그고, 꺼낸 뒤 도마 위에서 칼을 끌어 잘라 물관(관다발)을 관찰해 보세요.</p>
+      <p style="color: #D6394F; font-weight: 700; margin-top: 8px; font-size: 14.5px;">※ 1단계부터 순서대로 진행해주세요.</p>
+    </div>
+    <div class="badge">관찰 도구 <b>가상 실험</b></div>
+  </header>
+
+  <div class="grid">
+    <!-- STAGE -->
+    <section class="card stage">
+      <div class="scene-head"><h2>실험 장면</h2><div class="clock" id="clock">준비 중</div></div>
+      <div class="scene">
+        <svg class="scene-svg" id="sceneSvg" viewBox="0 0 360 560" role="img" aria-label="비커와 아스파라거스">
+          <defs>
+            <linearGradient id="aspGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--asp-1)"/><stop offset=".45" stop-color="var(--asp-2)"/><stop offset="1" stop-color="var(--asp-3)"/></linearGradient>
+            <linearGradient id="tipGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--asp-tip)"/><stop offset="1" stop-color="var(--asp-2)"/></linearGradient>
+            <linearGradient id="dyeFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dye)" stop-opacity="0"/><stop offset="1" stop-color="var(--dye)" stop-opacity="1"/></linearGradient>
+            <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".28"/></linearGradient>
+            <clipPath id="aspClip"><path id="aspClipPath" d=""/></clipPath>
+            <clipPath id="waterClip"><rect x="116" y="330" width="128" height="192" rx="6"/></clipPath>
+          </defs>
+          <ellipse cx="180" cy="538" rx="120" ry="15" fill="#000" opacity=".07"/>
+          <path d="M110 312 L110 516 Q110 528 122 528 L238 528 Q250 528 250 516 L250 312" fill="#eef6f5" stroke="var(--glass-line)" stroke-width="2"/>
+          <g id="dropZone"><ellipse cx="180" cy="332" rx="60" ry="11" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-dasharray="6 6" class="hint-pulse"/></g>
+          <g id="aspGroup" transform="translate(0 -150)">
+            <path id="aspBody" d="" fill="url(#aspGrad)" stroke="var(--asp-3)" stroke-width="1.5"/>
+            <g clip-path="url(#aspClip)">
+              <rect id="dyeCol" x="148" y="470" width="64" height="0" fill="var(--dye)" opacity="0"/>
+              <rect id="dyeColSoft" x="148" y="0" width="64" height="22" fill="url(#dyeFront)" opacity="0"/>
+              <g stroke="#fff" stroke-opacity=".18" stroke-width="1.4"><line x1="171" y1="232" x2="169" y2="470"/><line x1="180" y1="230" x2="180" y2="472"/><line x1="189" y1="232" x2="191" y2="470"/></g>
+            </g>
+            <g id="tip" fill="url(#tipGrad)" stroke="var(--asp-3)" stroke-width="1">
+              <path d="M180 170 L171 206 L189 206 Z"/><path d="M170 186 L160 212 L176 208 Z"/><path d="M190 186 L200 212 L184 208 Z"/><path d="M180 200 L170 228 L190 228 Z"/>
+            </g>
+            <g id="dragHint" class="hint-pulse">
+              <text x="244" y="120" font-size="12" font-weight="700" fill="var(--accent-d)">끌어서 담그기</text>
+              <path d="M214 116 v22 m-6 -6 l6 6 6 -6" stroke="var(--accent-d)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+          <g clip-path="url(#waterClip)">
+            <rect id="waterBase" x="116" y="330" width="128" height="192" fill="var(--glass)" opacity="0"/>
+            <rect id="waterDye" x="116" y="330" width="128" height="192" fill="var(--dye)" opacity="0"/>
+            <g id="bubbles" opacity="0">
+              <circle cx="150" cy="500" r="3" fill="#fff" opacity=".6" style="animation:bub 4.5s ease-in infinite"/>
+              <circle cx="205" cy="500" r="2.2" fill="#fff" opacity=".6" style="animation:bub 5.4s ease-in .8s infinite"/>
+              <circle cx="178" cy="500" r="2.6" fill="#fff" opacity=".6" style="animation:bub 6s ease-in 2s infinite"/>
+            </g>
+            <ellipse id="meniscus" cx="180" cy="330" rx="64" ry="6" fill="#bfe3e6" opacity="0"/>
+          </g>
+          <path d="M110 312 L110 516 Q110 528 122 528 L238 528 Q250 528 250 516 L250 312" fill="url(#glassG)" stroke="none" pointer-events="none"/>
+          <rect x="120" y="324" width="9" height="186" rx="4.5" fill="#fff" opacity=".4" pointer-events="none"/>
+          <path d="M110 312 L110 516 Q110 528 122 528 L238 528 Q250 528 250 516 L250 312" fill="none" stroke="var(--glass-line)" stroke-width="2" pointer-events="none"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <section class="card panel" aria-label="실험 조작">
+      <div class="steps" id="steps">
+        <div class="step" data-step="1"><span class="n">①</span>색소 풀기</div>
+        <div class="step" data-step="2"><span class="n">②</span>끌어 담그기</div>
+        <div class="step" data-step="3"><span class="n">③</span>기다리기</div>
+        <div class="step" data-step="4"><span class="n">④</span>꺼내 자르기</div>
+      </div>
+      <div class="note live" id="guide">① 먼저 물에 색소를 풀어 주세요.</div>
+      <div class="block">
+        <h3><span class="dot"></span>① 물에 색소 풀기</h3>
+        <div class="swatches" id="swatches" role="group" aria-label="색소 색 선택">
+          <button class="sw" data-color="#D6394F" data-dark="#A82239" style="background:#D6394F" aria-pressed="true" aria-label="빨간 색소"></button>
+          <button class="sw" data-color="#2C6FD0" data-dark="#1C4E9C" style="background:#2C6FD0" aria-pressed="false" aria-label="파란 색소"></button>
+          <button class="sw" data-color="#8A3FBF" data-dark="#653090" style="background:#8A3FBF" aria-pressed="false" aria-label="보라 색소"></button>
+        </div>
+        <div class="row" style="margin-top:11px"><button class="btn primary" id="btnDye">색소 풀기</button></div>
+      </div>
+      <div class="block">
+        <h3><span class="dot"></span>② 아스파라거스 담그기</h3>
+        <div class="note" style="margin:0">장면 속 아스파라거스를 <b>아래로 끌어</b> 색소물에 담그세요. (버튼으로도 가능)</div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="btnDip" disabled>담그기 ↓</button><button class="btn" id="btnPull" disabled>꺼내기 ↑</button></div>
+      </div>
+      <div class="block">
+        <h3><span class="dot"></span>③ 3일의 시간 흐르게 하기 <span style="font-weight:600;color:var(--ink-faint);font-size:11px">(물 속에서만)</span></h3>
+        <div class="time-row">
+          <button class="play" id="btnPlay" disabled aria-label="시간 재생"><svg width="16" height="16" viewBox="0 0 16 16"><path id="playIcon" d="M4 3 L13 8 L4 13 Z" fill="#fff"/></svg></button>
+          <input type="range" id="timeSlider" min="0" max="72" step="0.1" value="0" disabled aria-label="경과 시간(시간)" />
+        </div>
+      </div>
+      <div class="block">
+        <h3><span class="dot"></span>④ 꺼낸 뒤 단면 자르기 <span style="color: var(--dye); font-size: 12.5px; font-weight: 700; margin-left: 4px; letter-spacing: -0.02em;">(아스파라거스를 비커에서 꺼내야 자를 수 있어요) <span style="font-size: 16.5px; font-weight: 900; background: #fff0f0; padding: 2px 6px; border-radius: 4px;">* 2단계로 이동</span></span></h3>
+        <div class="row"><button class="btn cut" id="btnCross" disabled>가로로 자르기 ⊘</button><button class="btn cut" id="btnLong" disabled>세로로 자르기 ▤</button></div>
+        <label class="toggle" style="margin-top:12px"><input type="checkbox" id="labelToggle" checked /> 관다발·물관 이름표 보기</label>
+      </div>
+      <div class="block"><div class="row"><button class="btn ghost" id="btnReset">↺ 처음부터 다시</button></div></div>
+    </section>
+  </div>
+
+  <!-- CUTTING BOARD -->
+  <section class="card boardcard" id="boardCard">
+    <div class="board-head">
+      <h2>🔪 도마 위에서 자르기</h2><span class="board-tag" id="boardTag">칼을 끌어내리세요</span>
+    </div>
+    <div class="board-wrap">
+      <svg id="boardSvg" viewBox="0 -44 500 340" role="img" aria-label="도마와 플라스틱 칼">
+        <defs>
+          <linearGradient id="woodG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--wood-1)"/><stop offset="1" stop-color="var(--wood-2)"/></linearGradient>
+          <linearGradient id="bAsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--asp-1)"/><stop offset=".5" stop-color="var(--asp-2)"/><stop offset="1" stop-color="var(--asp-3)"/></linearGradient>
+          <linearGradient id="bladeG" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FAFBFD"/><stop offset=".55" stop-color="#E4E9F0"/><stop offset="1" stop-color="#C9D1DB"/></linearGradient>
+          <linearGradient id="handleG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0973F"/><stop offset="1" stop-color="#D9772A"/></linearGradient>
+          <linearGradient id="bDyeFront" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--dye)" stop-opacity="1"/><stop offset="1" stop-color="var(--dye)" stop-opacity="0"/></linearGradient>
+          <clipPath id="bodyClip"><path id="bodyClipPath" d=""/></clipPath>
+          <clipPath id="clipLeft"><rect id="rLeft" x="0" y="0" width="250" height="290"/></clipPath>
+          <clipPath id="clipRight"><rect id="rRight" x="250" y="0" width="250" height="290"/></clipPath>
+          <clipPath id="clipTop"><rect id="rTop" x="0" y="0" width="500" height="152"/></clipPath>
+          <clipPath id="clipBot"><rect id="rBot" x="0" y="152" width="500" height="138"/></clipPath>
+        </defs>
+        <!-- board -->
+        <ellipse cx="250" cy="220" rx="208" ry="14" fill="#000" opacity=".08"/>
+        <rect x="38" y="174" width="424" height="40" rx="13" fill="var(--wood-edge)"/>
+        <rect x="38" y="168" width="424" height="34" rx="12" fill="url(#woodG)" stroke="#c79a59" stroke-width="1"/>
+        <g stroke="#c8a062" stroke-width="1" opacity=".45"><line x1="64" y1="178" x2="436" y2="178"/><line x1="64" y1="186" x2="436" y2="186"/><line x1="64" y1="194" x2="436" y2="194"/></g>
+        <circle cx="444" cy="185" r="6.5" fill="none" stroke="#b88c4d" stroke-width="3"/>
+        <!-- contact shadow under the resting asparagus -->
+        <ellipse cx="250" cy="176" rx="160" ry="7" fill="#000" opacity=".14"/>
+        <!-- dynamic content: asparagus + pieces -->
+        <g id="boardContent"></g>
+        <!-- knife -->
+        <g id="knife"></g>
+        <!-- hint -->
+        <g id="knifeHint" class="hint-pulse"><text id="hintText" x="250" y="-20" text-anchor="middle" font-size="13" font-weight="700" fill="#9a5a16">칼을 잡고 아래로 끌어 잘라요 ↓</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- OBSERVATION -->
+  <section class="card obs" id="obs">
+    <div class="obs-head">
+      <h2>🔬 단면 확대 관찰</h2>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <span class="lens-tag" id="lensTag">관찰 대기</span>
+        <button class="btn" id="btnCutAgain" style="padding: 10px 20px; font-size: 15px; font-weight: 800; border-radius: 999px; background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(59,107,67,0.3); border: none; display: none;">다시 자르기 ↺</button>
+      </div>
+    </div>
+    <div class="obs-body">
+      <div class="lens-holder">
+        <svg class="lens" id="lensSvg" viewBox="0 0 260 260" role="img" aria-label="단면 확대 관찰">
+          <circle cx="130" cy="130" r="120" fill="#f4f8ee"/>
+          <g id="lensContent"></g>
+          <circle cx="130" cy="130" r="120" fill="none" stroke="#cfdac0" stroke-width="9"/>
+          <circle cx="130" cy="130" r="124.5" fill="none" stroke="#9fb487" stroke-width="2"/>
+          <ellipse cx="96" cy="92" rx="40" ry="22" fill="#fff" opacity=".18" transform="rotate(-28 96 92)"/>
+        </svg>
+      </div>
+      <div class="obs-text" id="obsText">
+        <h4>아직 자르지 않았어요</h4>
+        <p class="empty">색소 풀기 → 끌어 담그기 → 시간 보내기 → 꺼내기 → <b>도마에서 칼로 자르기</b> 순서로 진행해 보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">
+    아스파라거스는 외떡잎식물이라 관다발이 줄기 전체에 흩어져 있어요<br/>
+    ⓒ 스탠드업교실 가상 실험 (교사: 서지훈) · <a href="https://www.youtube.com/@standupclass" target="_blank">유튜브 채널 가기</a>
+  </p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $=s=>document.querySelector(s), gid=id=>document.getElementById(id);
+
+  /* ===== beaker geometry ===== */
+  const CX=180,APEX=170,STALK_TOP=232,STALK_BOT=452,ASP_BOT=470,DYE_TOPFULL=200,Y_SURF=330,OUT_OFF=-150,DIP_OFF=0;
+  const hwAt=y=>15+((y-STALK_TOP)/(ASP_BOT-STALK_TOP))*9;
+  function buildAspPath(){const ys=[232,290,350,410,470];let d=`M ${CX} ${APEX} Q ${CX-10} ${APEX+28} ${(CX-hwAt(232)).toFixed(1)} 232`;
+    ys.slice(1).forEach(y=>d+=` L ${(CX-hwAt(y)).toFixed(1)} ${y}`);
+    d+=` Q ${CX} ${ASP_BOT+9} ${(CX+hwAt(ASP_BOT)).toFixed(1)} ${ASP_BOT}`;
+    [410,350,290,232].forEach(y=>d+=` L ${(CX+hwAt(y)).toFixed(1)} ${y}`);
+    d+=` Q ${CX+10} ${APEX+28} ${CX} ${APEX} Z`;return d;}
+
+  /* ===== board geometry ===== */
+  const baseX=96,stalkEndX=404,tipApexX=442,CY=152,rBase=22,rTip=13,LEN=stalkEndX-baseX,CXB=250;
+  const rAt=x=> x>=stalkEndX? rTip : rBase+(rTip-rBase)*Math.max(0,Math.min(1,(x-baseX)/(stalkEndX-baseX)));
+  function bodyPath(){const xs=[baseX,baseX+60,baseX+140,baseX+230,stalkEndX];
+    let d=`M ${baseX} ${(CY-rBase).toFixed(1)}`;
+    xs.forEach(x=>d+=` L ${x.toFixed(1)} ${(CY-rAt(x)).toFixed(1)}`);
+    d+=` Q ${tipApexX-4} ${CY-6} ${tipApexX} ${CY} Q ${tipApexX-4} ${CY+6} ${stalkEndX} ${(CY+rTip).toFixed(1)}`;
+    [baseX+230,baseX+140,baseX+60,baseX].forEach(x=>d+=` L ${x.toFixed(1)} ${(CY+rAt(x)).toFixed(1)}`);
+    d+=` Q ${baseX-11} ${CY} ${baseX} ${(CY-rBase).toFixed(1)} Z`;return d;}
+
+  /* ===== state ===== */
+  const state={color:"#D6394F",dark:"#A82239",dyeAdded:false,dipped:false,off:OUT_OFF,hours:0,playing:false,
+    cutType:null,labels:true,dragging:false,
+    // board:
+    knifeX:baseX+LEN*0.34,knifeY:86,cutDone:false,split:0,cutAmt:0};
+
+  const inWater=()=> (ASP_BOT+state.off)>Y_SURF;
+  
+  // 72시간 기준으로 흡수율 곡선 조절 (기존 24시간 곡선 대비 부드럽게)
+  const absorb=h=>1-Math.exp(-h/21); 
+  const dyeFrac=()=> state.dipped?Math.min(1,absorb(state.hours)/0.967):0;
+  const frontY=()=> ASP_BOT-dyeFrac()*(ASP_BOT-DYE_TOPFULL);
+
+  const el={};
+  ["clock","aspBody","aspClipPath","dyeCol","dyeColSoft","waterBase","waterDye","bubbles","meniscus","aspGroup",
+   "dropZone","dragHint","guide","btnDye","btnDip","btnPull","btnPlay","playIcon","timeSlider","btnCross","btnLong",
+   "btnReset","labelToggle","lensContent","lensTag","obsText",
+   "boardCard","boardTag","boardContent","knife","knifeHint","hintText","bodyClipPath","rLeft","rRight","rTop","rBot",
+   "btnCutAgain"
+  ].forEach(id=>el[id]=gid(id));
+  el.slider=el.timeSlider;
+
+  const ASP_D=buildAspPath(); el.aspBody.setAttribute("d",ASP_D); el.aspClipPath.setAttribute("d",ASP_D);
+  el.bodyClipPath.setAttribute("d",bodyPath());
+
+  const BUNDLES=[[0.02,0.04,1],[0.34,-0.12,1],[-0.30,0.16,1],[0.16,0.44,.9],[-0.42,-0.20,.95],[0.50,0.26,.85],
+    [-0.16,-0.46,.9],[0.10,-0.30,1],[-0.56,0.08,.8],[0.56,-0.06,.8],[0.24,0.64,.75],[-0.34,0.50,.8],[0.00,-0.64,.8],
+    [-0.62,-0.22,.7],[0.60,0.44,.7],[0.40,-0.50,.75],[-0.50,-0.50,.7],[0.04,0.80,.65],[-0.74,0.16,.6],[0.72,0.10,.6]];
+  const STREAK_X=[-44,-30,-16,0,16,30,44];
+
+  /* ===== beaker render ===== */
+  function setVars(){const r=document.documentElement.style;r.setProperty("--dye",state.color);r.setProperty("--dye-d",state.dark);}
+  function render(){
+    setVars(); const water=inWater();
+    el.aspGroup.setAttribute("transform",`translate(0 ${state.off})`);
+    if(!state.dipped){el.clock.textContent=state.dyeAdded?"담그기 전":"준비 중";}
+    else{const h=state.hours,t=h<0.05?"0시간":(h>=10?h.toFixed(0):h.toFixed(1))+"시간";el.clock.textContent=(water?"물 속 · ":"물 밖 · ")+"경과 "+t;}
+    el.waterBase.setAttribute("opacity",state.dyeAdded?0.5:0);
+    el.waterDye.setAttribute("opacity",state.dyeAdded?0.42:0);
+    el.meniscus.setAttribute("opacity",state.dyeAdded?0.5:0);
+    el.bubbles.setAttribute("opacity",(state.dyeAdded&&water)?1:0);
+    const fY=frontY();
+    if(state.dipped&&dyeFrac()>0.001){el.dyeCol.setAttribute("y",fY);el.dyeCol.setAttribute("height",Math.max(0,ASP_BOT-fY));el.dyeCol.setAttribute("opacity",0.9);
+      el.dyeColSoft.setAttribute("y",Math.max(0,fY-20));el.dyeColSoft.setAttribute("opacity",0.9);}
+    else{el.dyeCol.setAttribute("opacity",0);el.dyeColSoft.setAttribute("opacity",0);}
+    el.dropZone.style.display=(state.dyeAdded&&!state.dipped)?"":"none";
+    el.dragHint.style.display=(state.dyeAdded&&!state.dipped)?"":"none";
+    document.querySelectorAll(".step").forEach(s=>{const n=+s.dataset.step;s.classList.remove("active","done");
+      // 72시간 기준으로 퍼센트 조정
+      const done=(n===1&&state.dyeAdded)||(n===2&&state.dipped)||(n===3&&state.hours>0.3)||(n===4&&state.cutDone);
+      let cur=false; if(!state.dyeAdded)cur=(n===1); else if(!state.dipped)cur=(n===2); else if(water&&state.hours<72)cur=(n===3); else cur=(n===4);
+      if(cur)s.classList.add("active"); else if(done)s.classList.add("done");});
+    const canCut=state.dipped&&!water&&!state.dragging;
+    el.btnDip.disabled=!state.dyeAdded||water;
+    el.btnPull.disabled=!state.dipped||!water;
+    el.btnPlay.disabled=!water; el.slider.disabled=!water;
+    el.btnCross.disabled=!canCut; el.btnLong.disabled=!canCut;
+    el.btnCross.classList.toggle("on",state.cutType==="cross");
+    el.btnLong.classList.toggle("on",state.cutType==="long");
+    
+    // 72시간이 지나고 아직 물 속에 있다면 '꺼내기' 버튼이 빨갛게 깜빡거리게 설정
+    if (water && state.hours >= 72 && !state.dragging) {
+      el.btnPull.classList.add("btn-flash-red");
+    } else {
+      el.btnPull.classList.remove("btn-flash-red");
+    }
+
+    let g=""; if(!state.dyeAdded)g="① 먼저 물에 <b>색소를 풀어</b> 주세요.";
+    else if(!state.dipped)g="② 아스파라거스를 <b>아래로 끌어</b> 색소물에 담그세요.";
+    else if(water)g="③ <b>재생 ▶</b> 또는 슬라이더로 시간을 보내세요. 다 되면 위로 끌어 <b>꺼내기</b>!";
+    else g="④ 꺼냈어요! <b>가로/세로</b> 버튼을 누르면 도마가 열려요. 칼을 끌어 잘라 보세요.";
+    el.guide.innerHTML=g;
+  }
+
+  /* ===== board: build asparagus markup ===== */
+  function aspMarkup(){
+    const frac=dyeFrac(), frontX=baseX+frac*LEN;
+    let s=`<path d="${bodyPath()}" fill="url(#bAsp)" stroke="var(--asp-3)" stroke-width="1.5"/>`;
+    // dye fill clipped to body
+    if(frac>0.001){
+      s+=`<g clip-path="url(#bodyClip)">`;
+      s+=`<rect x="${baseX-2}" y="${CY-rBase-2}" width="${(frontX-baseX+2).toFixed(1)}" height="${rBase*2+4}" fill="${state.color}" opacity=".92"/>`;
+      s+=`<rect x="${(frontX-18).toFixed(1)}" y="${CY-rBase-2}" width="22" height="${rBase*2+4}" fill="url(#bDyeFront)" opacity=".92"/>`;
+      s+=`</g>`;
+    }
+    // striations
+    s+=`<g clip-path="url(#bodyClip)" stroke="#fff" stroke-opacity=".16" stroke-width="1.3"><line x1="${baseX}" y1="${CY-7}" x2="${stalkEndX}" y2="${CY-7}"/><line x1="${baseX}" y1="${CY}" x2="${tipApexX}" y2="${CY}"/><line x1="${baseX}" y1="${CY+7}" x2="${stalkEndX}" y2="${CY+7}"/></g>`;
+    // tip bracts
+    s+=`<g fill="var(--asp-tip)" stroke="var(--asp-3)" stroke-width=".8"><path d="M ${stalkEndX} ${CY-rTip} l 14 -5 l -2 8 z"/><path d="M ${stalkEndX} ${CY+rTip} l 14 5 l -2 -8 z"/></g>`;
+    return s;
+  }
+  function crossFace(x,y,r,amt){
+    const colored=amt>0.5; let s="";
+    s+=`<ellipse cx="${x}" cy="${y}" rx="${(r*0.62).toFixed(1)}" ry="${r}" fill="var(--flesh)" stroke="var(--skin)" stroke-width="4"/>`;
+    BUNDLES.forEach(([ux,uy])=>{const bx=x+ux*r*0.46, by=y+uy*(r-4);
+      s+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.5" fill="${colored?state.color:'#c4b78f'}" stroke="${colored?state.dark:'#a89763'}" stroke-width=".6"/>`;});
+    return s;
+  }
+  function longFace(yMid){
+    const frac=dyeFrac(), frontX=baseX+frac*LEN; let s="";
+    s+=`<path d="${bodyPath()}" fill="var(--flesh)" stroke="var(--flesh-edge)" stroke-width="1.5" transform="translate(0 ${(yMid-CY).toFixed(1)})"/>`;
+    s+=`<g clip-path="url(#bodyClip)" transform="translate(0 ${(yMid-CY).toFixed(1)})">`;
+    [-12,-6,0,6,12].forEach(o=>{ s+=`<line x1="${baseX+4}" y1="${CY+o}" x2="${stalkEndX}" y2="${CY+o}" stroke="#cdbf95" stroke-width="2.6" stroke-linecap="round"/>`;
+      if(frac>0.01) s+=`<line x1="${baseX+4}" y1="${CY+o}" x2="${frontX.toFixed(1)}" y2="${CY+o}" stroke="${state.color}" stroke-width="2.6" stroke-linecap="round"/>`;});
+    s+=`</g>`;
+    if(frac>0.01&&frac<0.99){const fx=(baseX+frac*LEN).toFixed(1);
+      s+=`<line x1="${fx}" y1="${yMid-rBase-3}" x2="${fx}" y2="${yMid+rBase+3}" stroke="${state.dark}" stroke-width="1.6" stroke-dasharray="4 4"/>`;}
+    return s;
+  }
+
+  /* ===== board: knife markup ===== */
+  function knifeMarkup(){
+    if(state.cutType==="cross"){
+      return `<path d="M -7 -66 L -7 -16 Q -7 -4 -1 0 Q 7 -10 8 -32 L 7 -66 Z" fill="url(#bladeG)" stroke="#9aa6b4" stroke-width="1"/>
+        <path d="M 5.4 -16 Q 6.4 -36 5.4 -58" stroke="#fff" stroke-width="1.4" opacity=".75" fill="none" stroke-linecap="round"/>
+        <rect x="-8.5" y="-74" width="17" height="9" rx="3" fill="#C3CAD3" stroke="#9aa6b4" stroke-width=".8"/>
+        <rect x="-8.5" y="-120" width="17" height="48" rx="8" fill="url(#handleG)" stroke="#BB661F" stroke-width="1"/>
+        <rect x="-4.5" y="-114" width="2.6" height="36" rx="1.3" fill="#fff" opacity=".45"/>
+        <circle cx="0" cy="-104" r="1.8" fill="#fff" opacity=".7"/><circle cx="0" cy="-90" r="1.8" fill="#fff" opacity=".7"/>`;
+    } else {
+      return `<path d="M -150 -2 Q -150 -7 -142 -8 L 92 -26 Q 108 -26 110 -16 L 110 -2 L 90 0 L -120 0 Q -148 0 -150 -2 Z" fill="url(#bladeG)" stroke="#9aa6b4" stroke-width="1"/>
+        <path d="M -116 -3.2 L 86 -3.2" stroke="#fff" stroke-width="1.3" opacity=".6" stroke-linecap="round"/>
+        <path d="M -120 -7 L 88 -22" stroke="#cfd6df" stroke-width="1" opacity=".7"/>
+        <rect x="104" y="-18" width="8" height="20" rx="2" fill="#C3CAD3" stroke="#9aa6b4" stroke-width=".8"/>
+        <rect x="111" y="-16" width="66" height="18" rx="8" fill="url(#handleG)" stroke="#BB661F" stroke-width="1"/>
+        <rect x="117" y="-12" width="48" height="2.6" rx="1.3" fill="#fff" opacity=".45"/>
+        <circle cx="128" cy="-7" r="1.9" fill="#fff" opacity=".7"/><circle cx="146" cy="-7" r="1.9" fill="#fff" opacity=".7"/>`;
+    }
+  }
+
+  /* ===== board render ===== */
+  function renderBoard(){
+    const mode=state.cutType;
+    if(mode==="cross"){ el.knife.setAttribute("transform",`translate(${state.knifeX.toFixed(1)} ${state.knifeY.toFixed(1)})`); }
+    else { el.knife.setAttribute("transform",`translate(${CXB} ${state.knifeY.toFixed(1)})`); }
+    el.knife.innerHTML=knifeMarkup();
+    el.knife.style.opacity = state.cutDone? 0.5 : 1;
+
+    let s="";
+    if(!state.cutDone){
+      s+=aspMarkup();
+      if(mode==="cross"){
+        const r=rAt(state.knifeX), edgeY=state.knifeY, p=Math.max(0,Math.min(1,(edgeY-(CY-r))/(2*r)));
+        if(p>0) s+=`<g clip-path="url(#bodyClip)"><rect x="${(state.knifeX-1.3).toFixed(1)}" y="${CY-r}" width="2.6" height="${(p*2*r).toFixed(1)}" fill="#4a3a1e" opacity=".55"/></g>`;
+      } else {
+        const edgeY=state.knifeY, p=Math.max(0,Math.min(1,(edgeY-(CY-rBase))/(2*rBase)));
+        if(p>0) s+=`<g clip-path="url(#bodyClip)"><rect x="${baseX}" y="${CY-1.3}" width="${LEN+38}" height="2.6" fill="#4a3a1e" opacity="${(.5*p).toFixed(2)}"/></g>`;
+      }
+    } else {
+      const sp=state.split;
+      if(mode==="cross"){
+        const xc=state.knifeX, r=rAt(xc);
+        el.rLeft.setAttribute("width",xc); el.rRight.setAttribute("x",xc); el.rRight.setAttribute("width",500-xc);
+        s+=`<g clip-path="url(#clipLeft)" transform="translate(${-sp} 0)">${aspMarkup()}</g>`;
+        s+=`<g clip-path="url(#clipRight)" transform="translate(${sp} 0)">${aspMarkup()}</g>`;
+        s+=crossFace(xc-sp, CY, r, state.cutAmt);
+        s+=crossFace(xc+sp, CY, r, state.cutAmt);
+      } else {
+        const lift=sp;
+        s+=longFace(CY);
+        s+=`<g clip-path="url(#clipBot)">${aspMarkup()}</g>`;
+        s+=`<g clip-path="url(#clipTop)" transform="translate(0 ${-lift})">${aspMarkup()}</g>`;
+      }
+    }
+    el.boardContent.innerHTML=s;
+  }
+
+  let cutRaf=null;
+
+  /* ===== open / reset board ===== */
+  function showBoard(type){
+    if(cutRaf){ cancelAnimationFrame(cutRaf); cutRaf=null; }
+    
+    // 도마를 열면서 가로/세로 자르기 버튼의 깜빡임 제거
+    el.btnCross.classList.remove("btn-flash-red");
+    el.btnLong.classList.remove("btn-flash-red");
+
+    state.cutType=type; state.cutDone=false; state.split=0;
+    state.knifeY = (type==="cross")?86:74;
+    if(type==="cross") state.knifeX=baseX+LEN*0.34;
+    el.boardCard.classList.add("show");
+    el.boardTag.textContent = (type==="cross"?"가로":"세로")+" — 칼을 끌어내리세요";
+    el.hintText.textContent = (type==="cross")? "칼을 좌우로 옮겨 위치를 정하고, 아래로 끌어 잘라요 ↓" : "긴 칼을 아래로 끌어 길게 갈라요 ↓";
+    el.knifeHint.style.display="";
+    el.lensTag.textContent=(type==="cross"?"가로":"세로")+" 자르는 중";
+    el.lensContent.innerHTML="";
+    el.obsText.innerHTML=`<h4>도마에서 칼로 잘라 주세요</h4><p class="empty">위 도마에서 <b>플라스틱 칼</b>을 잡고 아래로 끌어내리면 아스파라거스가 갈라져요. 다 자르면 여기에 단면이 확대되어 나타납니다.</p>`;
+    el.btnCutAgain.style.display="none";
+    renderBoard(); render();
+    el.boardCard.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  function finalizeCut(){
+    if(state.cutDone) return;
+    state.cutDone=true; el.knifeHint.style.display="none";
+    el.boardTag.textContent=(state.cutType==="cross"?"가로":"세로")+" 단면 완성!";
+    if(state.cutType==="cross"){
+      const frontX=baseX+dyeFrac()*LEN, m=16, d=frontX-state.knifeX;
+      state.cutAmt = d>=m?1 : d<=-m?0 : (d+m)/(2*m);
+    } else { state.cutAmt = dyeFrac()>0.02?1:0; }
+    const t0=performance.now(), dur=420, targetSplit=(state.cutType==="cross")?26:42, kStart=state.knifeY, kEnd=(state.cutType==="cross")?CY-r0()-30:CY-rBase-46;
+    function r0(){return rAt(state.knifeX);}
+    (function step(now){
+      const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
+      state.split=targetSplit*e; state.knifeY=kStart+(kEnd-kStart)*e; renderBoard();
+      if(k<1) cutRaf=requestAnimationFrame(step); else revealSection();
+    })(t0);
+  }
+  function revealSection(){ el.btnCutAgain.style.display=""; renderLens(); updateObsText(); document.getElementById("obs").scrollIntoView({behavior:"smooth",block:"nearest"}); render(); }
+
+  /* ===== lens (magnified) ===== */
+  function lbl(x,y,t,a){return state.labels?`<text x="${x}" y="${y}" text-anchor="${a||'start'}" font-size="12.5" font-weight="700" fill="#2C5333" font-family="Pretendard,sans-serif">${t}</text>`:"";}
+  function renderLens(){
+    const c=state.color,d=state.dark; let g="";
+    if(state.cutType==="cross"){
+      const amt=state.cutAmt,R=92,cx=130,cy=130,colored=amt>0.5;
+      g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--flesh)" stroke="var(--skin)" stroke-width="9"/><circle cx="${cx}" cy="${cy}" r="${R-7}" fill="none" stroke="#cdd9b3" stroke-width="2"/>`;
+      BUNDLES.forEach(([ux,uy,sz])=>{const bx=cx+ux*(R-16),by=cy+uy*(R-16),rr=5.5*sz+2;
+        g+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(rr+2).toFixed(1)}" fill="#d8e2c2"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${rr.toFixed(1)}" fill="${colored?c:'#c4b78f'}" stroke="${colored?d:'#a89763'}" stroke-width="1" opacity="${colored?(0.55+0.45*amt):1}"/>`;});
+      if(state.labels){const tb=BUNDLES[5],lx=cx+tb[0]*(R-16),ly=cy+tb[1]*(R-16);
+        g+=`<line x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="232" y2="44" stroke="#2C5333" stroke-width="1.4"/>`+lbl(234,40,"관다발",'end')+lbl(234,57,"(물관 포함)",'end')+lbl(130,250,"바깥쪽 = 껍질(표피)","middle");}
+    } else {
+      const cx=130,top=30,bot=232,x0=78,x1=182,df=dyeFrac(),fYL=bot-df*(bot-top);
+      g+=`<rect x="${x0}" y="${top}" width="${x1-x0}" height="${bot-top}" rx="14" fill="var(--flesh)"/><rect x="${x0}" y="${top}" width="6" height="${bot-top}" rx="3" fill="var(--skin)"/><rect x="${x1-6}" y="${top}" width="6" height="${bot-top}" rx="3" fill="var(--skin)"/>`;
+      STREAK_X.forEach(sx=>{if(Math.abs(sx)>46)return;const X=cx+sx*0.62;
+        g+=`<line x1="${X}" y1="${top+8}" x2="${X}" y2="${bot-8}" stroke="#cdbf95" stroke-width="3.4" stroke-linecap="round"/>`;
+        if(df>0.01)g+=`<line x1="${X}" y1="${Math.max(top+8,fYL).toFixed(1)}" x2="${X}" y2="${bot-8}" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`;});
+      if(df>0.01&&df<0.99){g+=`<line x1="${x0-6}" y1="${fYL.toFixed(1)}" x2="${x1+6}" y2="${fYL.toFixed(1)}" stroke="${d}" stroke-width="1.6" stroke-dasharray="5 4"/>`+ (state.labels?lbl(x1+10,fYL+4,"색소 도달"):"");}
+      if(state.labels){const X=cx+STREAK_X[5]*0.62;g+=`<line x1="${X}" y1="${bot-30}" x2="232" y2="210" stroke="#2C5333" stroke-width="1.4"/>`+lbl(234,206,"물관",'end')+lbl(234,223,"(물 이동 통로)",'end')+lbl(130,250,"세로로 길게 뻗은 관","middle");}
+    }
+    el.lensContent.innerHTML=g;
+  }
+  function updateObsText(){
+    const pct=Math.round(dyeFrac()*100);let html="",tag="";
+    if(state.cutType==="cross"){tag="가로 단면 (횡단면)";
+      if(state.cutAmt>0.5)html=`<h4>점점이 물든 관다발이 보여요</h4><p>둥근 단면 곳곳에 <b>색소로 물든 점</b>들이 흩어져 있어요. 점 하나하나가 물이 지나간 <b>물관</b>이 모인 <b>관다발</b>이에요.</p><p>아스파라거스는 <b>외떡잎식물</b>이라 관다발이 <b>줄기 전체에 흩어져</b> 있답니다.</p>`;
+      else html=`<h4>여기는 아직 색이 없어요</h4><p class="empty">자른 곳이 <b>색소가 올라온 높이보다 위(끝쪽)</b>예요. 칼을 <b>밑동(왼쪽) 가까이</b>에서 자르거나, 다시 담가 시간을 더 보내 보세요. (현재 약 <b>${pct}%</b>까지)</p>`;}
+    else{tag="세로 단면 (종단면)";
+      if(dyeFrac()>0.02)html=`<h4>줄기를 따라 뻗은 색 줄무늬</h4><p>세로로 자르면 색소가 <b>여러 가닥의 선</b>이 되어 한쪽 끝에서 뻗어 있어요. 물이 <b>물관</b>을 따라 한 방향으로 이동한 증거예요.</p><p>색이 멈춘 점선이 물이 올라온 높이(약 ${pct}%)랍니다.</p>`;
+      else html=`<h4>아직 줄무늬가 없어요</h4><p class="empty">색소물이 아직 줄기를 타고 오르지 않았어요. 다시 담가 시간을 보내 보세요.</p>`;}
+    el.lensTag.textContent=tag;el.obsText.innerHTML=html;
+  }
+
+  /* ===== interactions ===== */
+  document.querySelectorAll(".sw").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll(".sw").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");
+    state.color=b.dataset.color;state.dark=b.dataset.dark;render(); if(state.cutType)renderBoard(); if(state.cutDone)renderLens();}));
+  el.btnDye.addEventListener("click",()=>{state.dyeAdded=true;el.btnDye.textContent="색소 풀림 ✓";el.btnDye.classList.remove("primary");render();});
+
+  let offRAF=null;
+  function animateOff(target){
+    if(offRAF)cancelAnimationFrame(offRAF);
+    if(cutRaf){cancelAnimationFrame(cutRaf);cutRaf=null;}
+    const start=state.off,dur=200,t0=performance.now();
+    (function step(now){const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);state.off=start+(target-start)*e;render();
+      if(k<1)offRAF=requestAnimationFrame(step);else{state.off=target;settle();}})(t0);}
+  function settle(){const water=inWater(); if(water){state.dipped=true; if(state.cutType){state.cutType=null;state.cutDone=false;el.boardCard.classList.remove("show");el.lensTag.textContent="관찰 대기";el.obsText.innerHTML=`<h4>다시 담갔어요</h4><p class="empty">시간을 더 보낸 뒤 꺼내서 다시 잘라 보세요.</p>`;}} else stopPlay(); render();}
+  el.btnDip.addEventListener("click",()=>animateOff(DIP_OFF));
+  el.btnPull.addEventListener("click",()=>animateOff(OUT_OFF));
+
+  let raf=null,last=0;
+  function tick(ts){if(!state.playing){raf=null;return;}if(!inWater()){stopPlay();return;}if(!last)last=ts;const dt=(ts-last)/1000;last=ts;
+    // 72시간 기준으로 계산되도록 수정 (시간 흐르는 속도도 너무 길지 않게 dt * 12 로 조절)
+    state.hours=Math.min(72,state.hours+dt*12);el.slider.value=state.hours;if(state.hours>=72)stopPlay();render();raf=requestAnimationFrame(tick);}
+  function startPlay(){if(!inWater())return;if(state.hours>=72)state.hours=0;state.playing=true;last=0;el.playIcon.setAttribute("d","M4 3 H7 V13 H4 Z M9 3 H12 V13 H9 Z");raf=requestAnimationFrame(tick);}
+  function stopPlay(){state.playing=false;el.playIcon.setAttribute("d","M4 3 L13 8 L4 13 Z");if(raf){cancelAnimationFrame(raf);raf=null;}}
+  el.btnPlay.addEventListener("click",()=>state.playing?stopPlay():startPlay());
+  el.slider.addEventListener("input",()=>{if(!inWater())return;stopPlay();state.hours=parseFloat(el.slider.value);render();});
+
+  el.btnCross.addEventListener("click",()=>{if(!el.btnCross.disabled)showBoard("cross");});
+  el.btnLong.addEventListener("click",()=>{if(!el.btnLong.disabled)showBoard("long");});
+  el.labelToggle.addEventListener("change",()=>{state.labels=el.labelToggle.checked;if(state.cutDone)renderLens();});
+
+  el.btnReset.addEventListener("click",()=>{stopPlay();
+    if(cutRaf){cancelAnimationFrame(cutRaf);cutRaf=null;}
+    
+    // 초기화 시 가로/세로 자르기 버튼 깜빡임 제거
+    el.btnCross.classList.remove("btn-flash-red");
+    el.btnLong.classList.remove("btn-flash-red");
+
+    Object.assign(state,{dyeAdded:false,dipped:false,off:OUT_OFF,hours:0,cutType:null,cutDone:false,split:0,cutAmt:0,dragging:false,knifeY:86,knifeX:baseX+LEN*0.34});
+    el.slider.value=0;el.btnDye.textContent="색소 풀기";el.btnDye.classList.add("primary");
+    el.boardCard.classList.remove("show");el.lensContent.innerHTML="";el.lensTag.textContent="관찰 대기";
+    el.obsText.innerHTML=`<h4>아직 자르지 않았어요</h4><p class="empty">색소 풀기 → 끌어 담그기 → 시간 보내기 → 꺼내기 → <b>도마에서 칼로 자르기</b> 순서로 진행해 보세요.</p>`;
+    el.btnCutAgain.style.display="none";
+    render();});
+
+  el.btnCutAgain.addEventListener("click",()=>{
+    // 자르기 관련 상태를 완전히 초기화
+    if(cutRaf){cancelAnimationFrame(cutRaf);cutRaf=null;}
+    state.cutType = null;
+    state.cutDone = false;
+    state.split = 0;
+    state.cutAmt = 0;
+    
+    // 다시 자르기를 누르면 학생들이 다음 행동을 알 수 있도록 자르기 버튼 깜빡임 추가
+    el.btnCross.classList.add("btn-flash-red");
+    el.btnLong.classList.add("btn-flash-red");
+    
+    // 도마 숨기기 및 확대경 텍스트 안내 변경
+    el.boardCard.classList.remove("show");
+    el.lensContent.innerHTML = "";
+    el.lensTag.textContent = "관찰 대기";
+    el.obsText.innerHTML = `<h4>어느 방향으로 자를까요?</h4><p class="empty">위쪽 <b>실험 조작</b> 화면에서 <b>가로로 자르기</b> 또는 <b>세로로 자르기</b> 버튼을 다시 선택해 주세요.</p>`;
+    el.btnCutAgain.style.display = "none";
+    
+    render();
+    
+    // 조작 패널(가로/세로 자르기 버튼이 있는 곳)로 부드럽게 화면 이동
+    document.querySelector(".panel").scrollIntoView({behavior: "smooth", block: "center"});
+  });
+
+  /* ===== pointer: asparagus drag (beaker) ===== */
+  const svg=$("#sceneSvg");
+  function syOf(el2,clientY){const p=el2.createSVGPoint();p.x=0;p.y=clientY;return p.matrixTransform(el2.getScreenCTM().inverse()).y;}
+  function sxyOf(el2,clientX,clientY){const p=el2.createSVGPoint();p.x=clientX;p.y=clientY;return p.matrixTransform(el2.getScreenCTM().inverse());}
+  let dragAsp=false,startY=0,startOff=0;
+  el.aspGroup.addEventListener("pointerdown",e=>{if(!state.dyeAdded)return;dragAsp=true;state.dragging=true;startY=syOf(svg,e.clientY);startOff=state.off;
+    el.aspGroup.classList.add("grabbing");el.aspGroup.setPointerCapture?.(e.pointerId);stopPlay();e.preventDefault();});
+  el.aspGroup.addEventListener("pointermove",e=>{if(!dragAsp)return;let o=startOff+(syOf(svg,e.clientY)-startY);o=Math.max(OUT_OFF,Math.min(DIP_OFF,o));state.off=o;render();e.preventDefault();});
+  function endAsp(){if(!dragAsp)return;dragAsp=false;state.dragging=false;el.aspGroup.classList.remove("grabbing");animateOff(state.off>(OUT_OFF/2)?DIP_OFF:OUT_OFF);}
+  el.aspGroup.addEventListener("pointerup",endAsp);el.aspGroup.addEventListener("pointercancel",endAsp);window.addEventListener("pointerup",endAsp);
+
+  /* ===== pointer: knife drag (board) ===== */
+  const bsvg=$("#boardSvg");
+  let dragKnife=false;
+  
+  function endKnife(e){
+    if(!dragKnife)return;
+    dragKnife=false;
+    el.knife.classList.remove("grabbing");
+    if(e && e.pointerId && el.knife.releasePointerCapture){
+      try{ el.knife.releasePointerCapture(e.pointerId); }catch(err){}
+    }
+  }
+
+  el.knife.addEventListener("pointerdown",e=>{
+    if(state.cutDone){ showBoard(state.cutType); }
+    dragKnife=true;
+    el.knife.classList.add("grabbing");
+    el.knife.setPointerCapture?.(e.pointerId);
+    el.knifeHint.style.display="none";
+    e.preventDefault();
+  });
+  
+  el.knife.addEventListener("pointermove",e=>{
+    if(!dragKnife)return;
+    const pt=sxyOf(bsvg,e.clientX,e.clientY);
+    if(state.cutType==="cross"){
+      state.knifeX=Math.max(baseX+10,Math.min(stalkEndX-6,pt.x));
+      const r=rAt(state.knifeX); 
+      state.knifeY=Math.max(72,Math.min(CY+r+6,pt.y));
+      const p=(state.knifeY-(CY-r))/(2*r); 
+      if(p>=0.9){finalizeCut(); endKnife(e); return;}
+    } else {
+      state.knifeY=Math.max(58,Math.min(CY+rBase+6,pt.y));
+      const p=(state.knifeY-(CY-rBase))/(2*rBase); 
+      if(p>=0.85){finalizeCut(); endKnife(e); return;}
+    }
+    renderBoard();e.preventDefault();
+  });
+  
+  el.knife.addEventListener("pointerup",endKnife);
+  el.knife.addEventListener("pointercancel",endKnife);
+  window.addEventListener("pointerup",endKnife);
+
+  render();
+})();
+</script>
+</body>
+</html>
